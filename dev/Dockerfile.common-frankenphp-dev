@@ -51,6 +51,8 @@ RUN apt-get update \
     && curl -fsSL "https://gitlab.com/gitlab-org/cli/-/releases/v${GLAB_VERSION}/downloads/glab_${GLAB_VERSION}_linux_amd64.deb" -o /tmp/glab.deb \
     && apt-get install -y /tmp/glab.deb \
     && rm /tmp/glab.deb \
+    # Install APM (Agent Package Manager)
+    && curl -sSL https://aka.ms/apm-unix | sh -s -- --prefix /usr/local \
     # Cleanup
     && find /usr/lib/node_modules/agent-browser/bin -type f -name "agent-browser-*" ! -name "agent-browser-linux-x64" -exec rm -f {} + \
     && rm -rf /var/lib/apt/lists/* \
