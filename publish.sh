@@ -56,7 +56,7 @@ build_prod() {
 build_dev() {
     local php_ver=$1
     echo "Building ${DEV_IMAGE}:${php_ver}-frankenphp with dev/Dockerfile.php${php_ver//./}-frankenphp-dev"
-    DOCKER_BUILDKIT=1 docker build --pull dev/ -t ${DEV_IMAGE}:${php_ver}-frankenphp -f dev/Dockerfile.php${php_ver//./}-frankenphp-dev && \
+    DOCKER_BUILDKIT=1 docker build --pull --no-cache dev/ -t ${DEV_IMAGE}:${php_ver}-frankenphp -f dev/Dockerfile.php${php_ver//./}-frankenphp-dev && \
     docker push ${DEV_IMAGE}:${php_ver}-frankenphp
 }
 

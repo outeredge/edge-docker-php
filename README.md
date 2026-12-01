@@ -64,10 +64,12 @@ The `dev/` directory in this repo builds the development variants, published as 
 * Xdebug (toggleable at runtime)
 * Node.js (20 on PHP 8.3, 24 on PHP 8.4. 26 on PHP 8.5) with Grunt, Gulp, agent-browser and Kilo CLI's
 * code-server (VS Code in the browser)
-* Magerun2, GitLab CLI (`glab`), ImageMagick, jq, ripgrep, sass and other dev tooling
+* Magerun2, GitLab CLI (`glab`), GitHub CLI (`gh`), ImageMagick, jq, ripgrep, sass and other dev tooling
 * A `dev.sh` entrypoint wrapper that enables Xdebug based on `$XDEBUG_ENABLE` before handing off to the base image's `launch.sh`
 
 The dev layer uses its own include file (`dev/Dockerfile.common-frankenphp-dev`). Dev builds use the `dev/` directory as their build context with a single shared `dev/.dockerignore`; the root `.dockerignore` excludes `dev/` so the prod images' blanket `COPY . /` never sees dev files.
+
+The publish script builds dev images without Docker's cache so `glab` and `gh` are resolved to their latest releases. Use `--no-cache` when building dev images directly to refresh them as well.
 
 | Environment       | Default | Description |
 | -------------     | ------- | --- |
