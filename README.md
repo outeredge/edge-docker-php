@@ -90,7 +90,7 @@ xdebug off
 
 The `-frankenphp` variants ship Node. They include `valkey` and `cloud-sql-proxy` managed by a non-root supervisord. These variants run as the unprivileged `edge` user with no `sudo`, no nginx, and no php-fpm. Caddy listens on `${PORT}` (default `8080`).
 
-Dev images write rotating Supervisor service logs to `/var/log/edge-supervisor` instead of the entrypoint's stdout and stderr. Use `supervisorctl tail frankenphp stderr` or read the files directly.
+On default dev image startup, Supervisor service output is forwarded to the container's stdout stream, including stderr. This keeps logs visible on runtimes that give the non-root entrypoint stdout and stderr pipes it cannot reopen, such as Daytona v2.
 
 **Note:** `ENABLE_VALKEY`, `ENABLE_SQL_PROXY`, `ENABLE_SSH`, and `ENABLE_CRON` are currently unsupported toggle switches. `valkey` and `cloud-sql-proxy` are always on.
 

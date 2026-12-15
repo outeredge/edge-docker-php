@@ -63,15 +63,6 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && npm cache clean --force
 
-# Supervisor reopens child log paths; inherited stdout/stderr pipes may be root-owned.
-RUN install -d -m 0700 -o edge -g edge /var/log/edge-supervisor \
-    && sed -i \
-        -e 's|^stdout_logfile=/dev/stdout$|stdout_logfile=/var/log/edge-supervisor/%(program_name)s.stdout.log|' \
-        -e 's|^stderr_logfile=/dev/stderr$|stderr_logfile=/var/log/edge-supervisor/%(program_name)s.stderr.log|' \
-        -e 's/^stdout_logfile_maxbytes=0$/stdout_logfile_maxbytes=5MB\nstdout_logfile_backups=2/' \
-        -e 's/^stderr_logfile_maxbytes=0$/stderr_logfile_maxbytes=5MB\nstderr_logfile_backups=2/' \
-        /etc/supervisord.conf
-
 USER edge
 
 COPY --chown=edge . /
