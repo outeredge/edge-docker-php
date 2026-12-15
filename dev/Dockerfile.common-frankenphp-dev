@@ -1,4 +1,4 @@
-CMD ["/dev.sh"]
+CMD ["sleep", "infinity"]
 
 ARG DEBIAN_FRONTEND=noninteractive
 

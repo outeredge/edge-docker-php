@@ -65,7 +65,7 @@ The `dev/` directory in this repo builds the development variants, published as 
 * Node.js (20 on PHP 8.3, 24 on PHP 8.4. 26 on PHP 8.5) with Grunt, Gulp, agent-browser and Kilo CLI's
 * code-server (VS Code in the browser)
 * Magerun2, GitLab CLI (`glab`), GitHub CLI (`gh`), ImageMagick, jq, ripgrep, sass and other dev tooling
-* A `dev.sh` entrypoint wrapper that enables Xdebug based on `$XDEBUG_ENABLE` before handing off to the base image's `launch.sh`
+* A `/dev.sh` startup script that enables Xdebug based on `$XDEBUG_ENABLE` before handing off to the base image's `launch.sh`
 
 The dev layer uses its own include file (`dev/Dockerfile.common-frankenphp-dev`). Dev builds use the `dev/` directory as their build context with a single shared `dev/.dockerignore`; the root `.dockerignore` excludes `dev/` so the prod images' blanket `COPY . /` never sees dev files.
 
@@ -90,15 +90,26 @@ xdebug off
 
 The `-frankenphp` variants ship Node. They include `valkey` and `cloud-sql-proxy` managed by a non-root supervisord. These variants run as the unprivileged `edge` user with no `sudo`, no nginx, and no php-fpm. Caddy listens on `${PORT}` (default `8080`).
 
-On default dev image startup, Supervisor service output is forwarded to the container's stdout stream, including stderr. This keeps logs visible on runtimes that give the non-root entrypoint stdout and stderr pipes it cannot reopen, such as Daytona v2.
+Dev images idle by default so workspace tooling can check out the repository before starting services. In a Meldit workspace, add `/dev.sh` to the project's `.devcontainer.json`:
 
-**Note:** `ENABLE_VALKEY`, `ENABLE_SQL_PROXY`, `ENABLE_SSH`, and `ENABLE_CRON` are currently unsupported toggle switches. `valkey` and `cloud-sql-proxy` are always on.
+```json
+{
+  "postStartCommand": {
+    "supervisord": "/dev.sh"
+  }
+}
+```
+
+`/dev.sh` starts Supervisor with the project environment, including `$WEB_ROOT/.env` if present. If `postCreateCommand` generates `.env`, leave the task waiting for post-create setup (Meldit's default).
+
+**Note:** `ENABLE_VALKEY`, `ENABLE_SQL_PROXY`, `ENABLE_SSH`, and `ENABLE_CRON` are currently unsupported toggle switches. Supervisor starts Valkey and Cloud SQL Proxy when its services are launched.
 
 ### Dev invocation modes
 
 | Invocation | What happens |
 |------------|--------------|
-| `docker run <image>` | ENTRYPOINT `/launch.sh` runs CMD `/dev.sh` → dev.sh setup (xdebug) → defaults to supervisord (multi-proc, all sidecars). |
+| `docker run <image>` | `/launch.sh` runs `sleep infinity`. No application services start. |
+| `docker run <image> /dev.sh` | `/dev.sh` runs dev setup and starts Supervisor (web server and sidecars). |
 | `docker run <image> /dev.sh frankenphp run --config /etc/caddy/Caddyfile` | launch.sh execs `/dev.sh frankenphp …` → dev.sh setup → execs frankenphp directly (single-proc). |
 | `docker run <image> /dev.sh bash` | launch.sh execs `/dev.sh bash` → dev.sh setup (xdebug toggle) → interactive shell. |
 | `docker run <image> bash` | launch.sh execs `bash` directly — dev.sh is bypassed (CMD overridden), identical to upstream behaviour. |
