@@ -90,7 +90,7 @@ xdebug off
 
 The `-frankenphp` variants ship Node. They include `valkey` and `cloud-sql-proxy` managed by a non-root supervisord. These variants run as the unprivileged `edge` user with no `sudo`, no nginx, and no php-fpm. Caddy listens on `${PORT}` (default `8080`).
 
-Dev images idle by default so workspace tooling can check out the repository before starting services. In a Meldit workspace, add `/dev.sh` to the project's `.devcontainer.json`:
+Dev images idle by default so workspace tooling can check out the repository before starting services. In a meldit.io workspace, add `/dev.sh` to the project's `.devcontainer.json`:
 
 ```json
 {
@@ -100,9 +100,7 @@ Dev images idle by default so workspace tooling can check out the repository bef
 }
 ```
 
-`/dev.sh` starts Supervisor with the project environment, including `$WEB_ROOT/.env` if present. If `postCreateCommand` generates `.env`, leave the task waiting for post-create setup (Meldit's default).
-
-**Note:** `ENABLE_VALKEY`, `ENABLE_SQL_PROXY`, `ENABLE_SSH`, and `ENABLE_CRON` are currently unsupported toggle switches. Supervisor starts Valkey and Cloud SQL Proxy when its services are launched.
+`/dev.sh` starts Supervisor with the project environment, including `$WEB_ROOT/.env` if present. If `postCreateCommand` generates `.env`, leave the task waiting for post-create setup (meldit's default).
 
 ### Dev invocation modes
 
