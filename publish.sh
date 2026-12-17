@@ -35,6 +35,7 @@ Examples:
 
 Environment:
     DOCKER_USER / DOCKER_PASS   Docker Hub login (optional)
+    GITLAB_TOKEN                Required when building dev images (reads oe artifacts)
     MAGENTO_COMPOSER_AUTH       Required for magento targets
 EOF
 }
@@ -76,8 +77,14 @@ build_prod() {
 build_dev() {
     bd_php_ver=$1
     bd_php_nodot=$(printf '%s' "$bd_php_ver" | tr -d '.')
+    if [ -z "${GITLAB_TOKEN:-}" ]; then
+        echo 'GITLAB_TOKEN is required to download oe for dev images' >&2
+        return 1
+    fi
     echo "Building ${DEV_IMAGE}:${bd_php_ver}-frankenphp with dev/Dockerfile.php${bd_php_nodot}-frankenphp-dev"
-    DOCKER_BUILDKIT=1 docker build --pull --no-cache dev/ -t "${DEV_IMAGE}:${bd_php_ver}-frankenphp" -f "dev/Dockerfile.php${bd_php_nodot}-frankenphp-dev" && \
+    DOCKER_BUILDKIT=1 docker build --pull --no-cache \
+        --secret id=oe_gitlab_token,env=GITLAB_TOKEN \
+        dev/ -t "${DEV_IMAGE}:${bd_php_ver}-frankenphp" -f "dev/Dockerfile.php${bd_php_nodot}-frankenphp-dev" && \
     docker push "${DEV_IMAGE}:${bd_php_ver}-frankenphp"
 }
 

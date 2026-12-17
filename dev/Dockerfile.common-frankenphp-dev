@@ -11,6 +11,28 @@ ENV APP_ENV=dev \
 
 USER root
 
+ARG TARGETARCH
+
+# Keep the download credential out of the public image. Both files come from
+# one build job archive, even if a new pipeline finishes during this build.
+RUN --mount=type=secret,id=oe_gitlab_token,required=true set -eu; \
+    case "$TARGETARCH" in amd64|arm64) ;; *) echo "Unsupported oe architecture: $TARGETARCH" >&2; exit 1 ;; esac; \
+    tmp=$(mktemp -d); \
+    trap 'rm -rf "$tmp"' EXIT; \
+    artifact="oe-linux-${TARGETARCH}"; \
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 \
+        --header "Authorization: Bearer $(cat /run/secrets/oe_gitlab_token)" \
+        --output "$tmp/artifacts.zip" \
+        'https://gitlab.com/api/v4/projects/outeredge%2Fcli/jobs/artifacts/master/download?job=build' || { \
+        echo 'Cannot download oe. Check GitLab access and the build job artifacts on outeredge/cli master.' >&2; exit 1; \
+    }; \
+    unzip -p "$tmp/artifacts.zip" "$artifact" > "$tmp/$artifact"; \
+    unzip -p "$tmp/artifacts.zip" "$artifact.sha256" > "$tmp/checksum"; \
+    read -r expected unused < "$tmp/checksum"; \
+    printf '%s  %s\n' "$expected" "$tmp/$artifact" | sha256sum --strict -c -; \
+    install -m 0755 "$tmp/$artifact" /usr/local/bin/oe; \
+    oe --help >/dev/null
+
 COPY templates/20-xdebug.ini /tmp/20-xdebug.ini
 
 RUN apt-get update \
