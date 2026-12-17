@@ -1,7 +1,4 @@
 {
-	"postStartCommand": {
-        "dockerd": "dockerd-entrypoint.sh"
-    },
 	"customizations": {
         "vscode": {
             "extensions": [
