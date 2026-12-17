@@ -65,11 +65,14 @@ The `dev/` directory in this repo builds the development variants, published as 
 * Node.js (20 on PHP 8.3, 24 on PHP 8.4. 26 on PHP 8.5) with Grunt, Gulp, agent-browser and Kilo CLI's
 * code-server (VS Code in the browser)
 * Magerun2, GitLab CLI (`glab`), GitHub CLI (`gh`), ImageMagick, jq, ripgrep, sass and other dev tooling
+* `oe`, the outer/edge task handover CLI for Kilo
 * A `/dev.sh` startup script that enables Xdebug based on `$XDEBUG_ENABLE` before handing off to the base image's `launch.sh`
 
 The dev layer uses its own include file (`dev/Dockerfile.common-frankenphp-dev`). Dev builds use the `dev/` directory as their build context with a single shared `dev/.dockerignore`; the root `.dockerignore` excludes `dev/` so the prod images' blanket `COPY . /` never sees dev files.
 
-The publish script builds dev images without Docker's cache so `glab` and `gh` are resolved to their latest releases. Use `--no-cache` when building dev images directly to refresh them as well.
+The publish script builds dev images without Docker's cache so `glab` and `gh` are resolved to their latest releases and `oe` comes from the latest successful `build` artifacts on [`outeredge/cli` master](https://gitlab.com/outeredge/cli/-/pipelines?ref=master). No release tag is needed. The build checks the binary against the checksum from the same artifact archive. Production images don't include `oe` or need GitLab access.
+
+Export `GITLAB_TOKEN` with access to read the private CLI project's job artifacts before running `publish.sh` for a dev image. For a direct dev build, use `--no-cache --secret id=oe_gitlab_token,env=GITLAB_TOKEN`. The token is passed as a BuildKit secret and isn't stored in the published image. The binary is public once included in the image.
 
 | Environment       | Default | Description |
 | -------------     | ------- | --- |
