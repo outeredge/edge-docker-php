@@ -1,16 +1,16 @@
-# syntax=edrevo/dockerfile-plus
+# syntax=docker/dockerfile:1
 
 ARG PHP_VERSION
 
 FROM outeredge/edge-docker-php-dev:${PHP_VERSION}-frankenphp
 
 ARG MAGENTO_VERSION
-ARG COMPOSER_AUTH
 
 ENV MAGENTO_VERSION=${MAGENTO_VERSION} \
     CADDY_CONF=magento \
     WEB_PUBLIC=/pub
 
-RUN composer config --global policy.advisories.block false && \
+RUN --mount=type=secret,id=composer_auth,env=COMPOSER_AUTH,required=true \
+    composer config --global policy.advisories.block false && \
     composer create-project --no-interaction --no-cache --prefer-dist --no-dev --repository=https://repo.magento.com/ magento/project-community-edition ${WEB_ROOT} ${MAGENTO_VERSION} && \
     composer require outeredge/magento-disable-common

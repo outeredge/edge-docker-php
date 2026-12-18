@@ -60,7 +60,7 @@ is_known_php() {
 }
 
 if [ -n "$DOCKER_PASS" ]; then
-    echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+    printf '%s\n' "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin || exit 1
 fi
 
 build_prod() {
@@ -101,7 +101,7 @@ build_magento() {
     DOCKER_BUILDKIT=1 docker build dev/ -t "${DEV_IMAGE}:magento-${bm_magento_ver}" \
         -f dev/Dockerfile.magento-frankenphp \
         --build-arg "PHP_VERSION=${bm_php_ver}" \
-        --build-arg "COMPOSER_AUTH=${MAGENTO_COMPOSER_AUTH}" \
+        --secret id=composer_auth,env=MAGENTO_COMPOSER_AUTH \
         --build-arg "MAGENTO_VERSION=${bm_magento_ver}" && \
     docker push "${DEV_IMAGE}:magento-${bm_magento_ver}"
 }
